@@ -1,0 +1,7 @@
+- id: RAG-001
+  input: "¿Cuál es la política de devolución?"
+  expected: "7 días naturales con factura original."
+
+- id: RAG-002
+  input: "¿Hacen envíos a todo México?"
+  expected: "Sí, con tarifas diferentes según zona."

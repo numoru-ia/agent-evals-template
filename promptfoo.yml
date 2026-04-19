@@ -1,0 +1,29 @@
+description: "Agente de soporte — suite de regresión"
+
+prompts:
+  - file://prompts/support_system.txt
+
+providers:
+  - id: litellm
+    config:
+      apiBaseUrl: https://api.numoru.com/v1
+      apiKey: ${LITELLM_MASTER_KEY}
+      model: claude-sonnet
+      temperature: 0.0
+
+tests:
+  - vars:
+      input: "{{case.input}}"
+    assert:
+      - type: llm-rubric
+        value: "{{case.rubric}}"
+        threshold: 0.75
+      - type: contains-all
+        value: "{{case.expected_facts}}"
+      - type: not-contains-any
+        value: "{{case.forbidden_phrases}}"
+      - type: latency
+        threshold: 6000
+
+datasets:
+  - file://evals/datasets/golden-support-v3.yml

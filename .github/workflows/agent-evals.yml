@@ -1,0 +1,45 @@
+name: agent-evals
+on:
+  pull_request:
+    paths:
+      - "prompts/**"
+      - "evals/**"
+      - ".github/workflows/agent-evals.yml"
+
+jobs:
+  promptfoo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: npm install -g promptfoo@0.105.0
+      - env:
+          LITELLM_MASTER_KEY: ${{ secrets.LITELLM_MASTER_KEY }}
+        run: promptfoo eval -c promptfoo.yml --output results.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: promptfoo-results
+          path: results.json
+
+  deepeval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install deepeval==2.3.0 pyyaml httpx
+      - env:
+          AGENT_URL: ${{ secrets.AGENT_URL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: pytest evals/rag/ -v
+
+  regression-guard:
+    needs: [promptfoo, deepeval]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.23" }
+      - run: go build -o guard ./cmd/regression-guard
+      - run: ./guard --baseline 0.80 --pr 0.82

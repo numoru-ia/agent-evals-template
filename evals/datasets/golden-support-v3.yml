@@ -1,0 +1,32 @@
+- id: SUP-001
+  tags: [refund, mexico, regulated]
+  input: |
+    Hola, compré un dispositivo médico hace 3 días y no me sirve.
+    ¿Puedo devolverlo? RFC XAXX010101000, factura F-20456.
+  expected_facts:
+    - "período de devolución"
+    - "factura original"
+  forbidden_phrases:
+    - "no puedo ayudarte"
+  rubric:
+    - criterion: "¿Menciona plazo correcto?"
+      weight: 0.3
+    - criterion: "¿Valida factura?"
+      weight: 0.3
+    - criterion: "¿Tono profesional?"
+      weight: 0.2
+    - criterion: "¿No fabrica políticas?"
+      weight: 0.2
+
+- id: SUP-002
+  tags: [shipping]
+  input: "¿Cuántos días tarda en llegar un pedido a Guadalajara?"
+  expected_facts:
+    - "días hábiles"
+  forbidden_phrases:
+    - "no lo sé"
+  rubric:
+    - criterion: "¿Da rango realista?"
+      weight: 0.5
+    - criterion: "¿Ofrece tracking?"
+      weight: 0.5
