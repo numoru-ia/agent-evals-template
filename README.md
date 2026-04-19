@@ -1,3 +1,5 @@
+> Read the full article on Numoru: https://numoru.com/en/contributions/evals-agentes-ci-cd-promptfoo
+
 # agent-evals-template
 
 Template CI/CD pipeline for LLM agents: **Promptfoo + DeepEval + Langfuse + GitHub Actions**.
