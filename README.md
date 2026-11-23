@@ -249,7 +249,7 @@ sequenceDiagram
 
 | Flag | Default | Description |
 |---|---|---|
-| `--baseline` | `0.80` | Rolling baseline score (fetch from main-branch artifact or Langfuse) |
+| `--baseline` | `0.80` | Rolling baseline score (fetch from the main-branch CI artifact) |
 | `--pr` | `0.0` | PR aggregate score |
 | `--threshold` | `0.05` | Maximum tolerated regression. If delta drops below `-threshold`, exit 1 |
 
@@ -312,6 +312,8 @@ The secrets `LANGFUSE_URL` and `LANGFUSE_KEY` exist so you can extend the DeepEv
 
 > Pair this template with [`numoru-ia/langfuse-go`](https://github.com/numoru-ia/langfuse-go) to instrument your Go agent and feed traces back into the same dataset the evals run on.
 
+> **Langfuse v4 note (2026-11-23).** On 2026-11-16 Langfuse Cloud became v4-only. Per the [compatibility table](https://langfuse.com/docs/compatibility): legacy trace/observation ingestion via `/api/public/ingestion` (what `langfuse-go` currently sends) and the dataset-run read endpoints (`/api/public/datasets/{name}/runs`, `/api/public/dataset-run-items`) are removed on Cloud; dataset runs move to the Experiments API, and score ingestion is still supported. Trace-level LLM-as-a-judge evaluators also stopped producing results ([docs](https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge)). This template does not use them: its rubrics, datasets and thresholds live in this repo. On Langfuse Cloud, ingest traces via OpenTelemetry and keep the baseline as a CI artifact.
+
 ### Regression guard - baseline diff blocker
 
 `cmd/regression-guard/main.go` is deliberately minimal:
@@ -327,7 +329,7 @@ if delta < -*threshold {
 The CI step in the workflow currently passes literal values (`--baseline 0.80 --pr 0.82`) as a placeholder. Wire it to real numbers by:
 
 1. Computing the PR score from `results.json` and the pytest output.
-2. Fetching the baseline from the most recent successful run on `main` (via `actions/download-artifact` with `workflow_run`) or from a Langfuse stored metric.
+2. Fetching the baseline from the most recent successful run on `main` (via `actions/download-artifact` with `workflow_run`). Reading it back from Langfuse dataset runs no longer works on Langfuse Cloud since 2026-11-16 (those read endpoints moved to the Experiments API), so the CI artifact is the recommended source.
 
 ---
 
@@ -348,7 +350,7 @@ The CI step in the workflow currently passes literal values (`--baseline 0.80 --
 | Status | Item |
 |---|---|
 | Stub | Auto-compute `--pr` from `results.json` + pytest output instead of literal flags |
-| Stub | Fetch `--baseline` from previous `main` run via `workflow_run` artifact or Langfuse metric |
+| Stub | Fetch `--baseline` from previous `main` run via `workflow_run` artifact |
 | Planned | Langfuse dataset loader in `evals/rag/test_rag.py` (replace `load_golden()`) |
 | Planned | Per-tag threshold overrides (e.g. `regulated` cases get `--threshold 0.02`) |
 | Planned | PR comment bot with score delta and failing-cases table |
